@@ -4,8 +4,8 @@ cmake_minimum_required (VERSION 4.2.0 FATAL_ERROR)
 set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 set (CMAKE_CONFIGURATION_TYPES Debug Release)
 
-set (CMAKE_CXX_FLAGS_DEBUG "/Od /Zi /EHsc")
-set (CMAKE_CXX_FLAGS_RELEASE "/O1 /Ob1 /clang:-Oz /GF /Gy /Gw /EHsc /DNDEBUG")
+set (CMAKE_CXX_FLAGS_DEBUG "/Od /Zi /GS- /EHsc")
+set (CMAKE_CXX_FLAGS_RELEASE "/O1 /Ob1 /clang:-Oz /GF /GS- /Gy /Gw /EHsc /DNDEBUG")
 set (CMAKE_EXE_LINKER_FLAGS_RELEASE "/INCREMENTAL:NO /OPT:REF /OPT:ICF /DEBUG:NONE")
 
 file (READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" VERSION)
@@ -50,7 +50,7 @@ add_executable (ultraUnderVolt WIN32
 	Source/VfBuffers.h)
 
 target_compile_definitions (ultraUnderVolt PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX APP_VERSION="${VERSION}")
-target_compile_options (ultraUnderVolt PRIVATE /W4)
+target_compile_options (ultraUnderVolt PRIVATE /W4 /GR-)
 target_link_libraries (ultraUnderVolt PRIVATE ultra-tiny-updater d2d1 dwrite dwmapi taskschd wevtapi secur32 ole32 oleaut32 shell32 uuid)
 set_property (DIRECTORY PROPERTY VS_STARTUP_PROJECT ultraUnderVolt)
 
