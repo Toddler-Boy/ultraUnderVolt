@@ -14,6 +14,10 @@ namespace
 	constexpr auto	taskName = L"ultraUnderVolt apply at logon";
 	constexpr auto	taskArguments = L"--apply";
 
+	// Set once the first launch has enabled the entry, so a user's "off" stays off
+	constexpr auto	appKey = L"Software\\ultraUnderVolt";
+	constexpr auto	initializedValue = L"StartupTaskInitialized";
+
 	struct ComApartment
 	{
 		HRESULT	result = CoInitializeEx ( nullptr, COINIT_APARTMENTTHREADED );
@@ -190,9 +194,21 @@ namespace startupTask
 		return enabled ? registerTask ( error ) : unregisterTask ( error );
 	}
 
-	bool refresh ( std::wstring& error )
+	bool initialize ( std::wstring& error )
 	{
-		return ! isEnabled () || registerTask ( error );
+		auto	initialized = DWORD ( 0 );
+		auto	size = DWORD ( sizeof ( initialized ) );
+		const auto	isFirstLaunch = RegGetValueW ( HKEY_CURRENT_USER, appKey, initializedValue, RRF_RT_REG_DWORD, nullptr, &initialized, &size ) != ERROR_SUCCESS;
+
+		if ( ! isFirstLaunch )
+			return ! isEnabled () || registerTask ( error );
+
+		if ( ! registerTask ( error ) )
+			return false;
+
+		initialized = 1;
+		RegSetKeyValueW ( HKEY_CURRENT_USER, appKey, initializedValue, REG_DWORD, &initialized, sizeof ( initialized ) );
+		return true;
 	}
 }
 //-----------------------------------------------------------------------------

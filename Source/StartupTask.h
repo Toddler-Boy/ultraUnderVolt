@@ -11,7 +11,7 @@ namespace startupTask
 	[[ nodiscard ]] bool isEnabled ();
 	[[ nodiscard ]] bool setEnabled ( bool enabled, std::wstring& error );
 
-	// Points an existing entry at the running exe, in case it was moved
-	[[ nodiscard ]] bool refresh ( std::wstring& error );
+	// The first launch enables the entry, later launches point it at the running exe in case it was moved
+	[[ nodiscard ]] bool initialize ( std::wstring& error );
 }
 //-----------------------------------------------------------------------------

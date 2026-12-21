@@ -74,9 +74,10 @@ bool Tuning::open ( bool isDemo, std::wstring& error )
 	if ( demo )
 		return true;
 
+	const auto	isInitialized = startupTask::initialize ( notice );
 	logonTask = startupTask::isEnabled ();
 
-	if ( ! startupTask::refresh ( notice ) )
+	if ( ! isInitialized )
 		return true;
 
 	if ( auto crash = std::wstring {}; logonTask && hasSaved )

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 (2026-12-21)
+
+- "Apply at logon" is on from the first start; switched off, it stays off
+
 ## 1.0.1 (2026-12-21)
 
 - The messages at logon are sharp on scaled screens
