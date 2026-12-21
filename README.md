@@ -66,19 +66,3 @@ are restored).
 - Any other tool that applies its own curve (Afterburner at startup) overwrites this one, and the
   other way round. The last writer wins.
 - GTX 10 cards store the curve in half-kHz units; that is not handled. RTX 20 and newer only.
-
-## Files
-
-    Source/Main.cpp              command line, elevation
-    Source/GUI_EditorWindow.cpp  Win32 + Direct2D editor window
-    Source/Tuning.cpp            the editor's state: curve, handle, limits, Apply, Reset to stock
-    Source/LogonRun.cpp          --apply, what the startup task runs
-    Source/Curve.cpp             plateau planning on absolute clocks
-    Source/Card.cpp              absolute clocks to driver offsets and back
-    Source/Driver.cpp            NVAPI access + demo driver
-    Source/VfBuffers.cpp         NVAPI ids and byte layouts
-    Source/Profile.cpp           last applied curve on disk
-    Source/CrashCheck.cpp        crashes since the last Apply, from the System event log
-    Source/StartupTask.cpp       Task Scheduler registration
-    Source/Presets.cpp           "Quiet" handle position per card
-    Tests/Tests.cpp              tests for Curve, VfBuffers and Profile
