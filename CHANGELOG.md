@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-21)
+
+- The messages at logon are sharp on scaled screens
+
 ## 1.0.0 (2026-12-21)
 
 - First release: a one-handle undervolt editor for NVIDIA RTX cards, with "Quiet" presets, Apply at logon, and a crash check that keeps a curve that may have crashed the card from being applied again

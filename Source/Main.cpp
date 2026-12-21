@@ -71,6 +71,8 @@ namespace
 
 int WINAPI wWinMain ( HINSTANCE, HINSTANCE, PWSTR, int )
 {
+	SetProcessDpiAwarenessContext ( DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 );
+
 	const auto	arguments = parseArguments ();
 
 	// The driver refuses curve writes from a process that is not elevated
@@ -82,8 +84,6 @@ int WINAPI wWinMain ( HINSTANCE, HINSTANCE, PWSTR, int )
 
 	if ( arguments.isApply )
 		return logonRun::run ();
-
-	SetProcessDpiAwarenessContext ( DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 );
 
 	auto	tuning = Tuning {};
 	auto	error = std::wstring {};
