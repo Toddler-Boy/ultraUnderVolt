@@ -22,6 +22,8 @@ set (CMAKE_CXX_STANDARD 23)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
 
+add_subdirectory (Source/ultra-tiny)
+
 add_executable (ultraUnderVolt WIN32
 	Source/Card.cpp
 	Source/Card.h
@@ -49,7 +51,7 @@ add_executable (ultraUnderVolt WIN32
 
 target_compile_definitions (ultraUnderVolt PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX APP_VERSION="${VERSION}")
 target_compile_options (ultraUnderVolt PRIVATE /W4)
-target_link_libraries (ultraUnderVolt PRIVATE d2d1 dwrite dwmapi taskschd wevtapi secur32 ole32 oleaut32 shell32 uuid)
+target_link_libraries (ultraUnderVolt PRIVATE ultra-tiny-updater d2d1 dwrite dwmapi taskschd wevtapi secur32 ole32 oleaut32 shell32 uuid)
 set_property (DIRECTORY PROPERTY VS_STARTUP_PROJECT ultraUnderVolt)
 
 # Curve math, buffer layout and the profile file; no GPU needed

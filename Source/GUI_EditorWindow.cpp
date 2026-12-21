@@ -13,6 +13,7 @@
 #include <wrl/client.h>
 
 #include "GUI_EditorWindow.h"
+#include "Updater.h"
 
 //-----------------------------------------------------------------------------
 
@@ -35,6 +36,10 @@ namespace
 		constexpr auto	control = uint32_t ( 0x242830 );
 		constexpr auto	black = uint32_t ( 0x000000 );
 	}
+
+	constexpr auto	updateMessage = UINT ( WM_APP + 1 );
+	constexpr auto	title = L"ultraUnderVolt " APP_VERSION;
+	constexpr auto	titleUpdated = L"ultraUnderVolt " APP_VERSION L" (update installed, starts next time)";
 
 	constexpr auto	barHeight = 64.0f;
 	constexpr auto	handleRadius = 7.0f;
@@ -128,7 +133,7 @@ namespace
 
 			const auto	systemDpi = int ( GetDpiForSystem () );
 
-			handle = CreateWindowExW ( 0, windowClass.lpszClassName, L"ultraUnderVolt", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+			handle = CreateWindowExW ( 0, windowClass.lpszClassName, title, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
 									   MulDiv ( 1060, systemDpi, 96 ), MulDiv ( 680, systemDpi, 96 ), nullptr, nullptr, instance, this );
 			if ( handle == nullptr )
 				return false;
@@ -137,6 +142,9 @@ namespace
 			DwmSetWindowAttribute ( handle, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof ( dark ) );
 
 			ShowWindow ( handle, SW_SHOWNORMAL );
+
+			// An installed update waits for the next start, so an unapplied handle is never lost to a restart
+			updater::start ( { L"Toddler-Boy/ultraUnderVolt", L"ultraUnderVolt.exe", L"ultraUnderVolt", L"" APP_VERSION, handle, updateMessage } );
 			return true;
 		}
 
@@ -919,6 +927,11 @@ namespace
 
 					SetCursor ( LoadCursorW ( nullptr, cursor () ) );
 					return TRUE;
+
+				case updateMessage:
+					if ( updater::Result ( wParam ) == updater::Result::installed )
+						SetWindowTextW ( handle, titleUpdated );
+					return 0;
 
 				case WM_DESTROY:
 					PostQuitMessage ( 0 );

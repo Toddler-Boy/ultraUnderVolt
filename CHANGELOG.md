@@ -1,0 +1,6 @@
+# Changelog
+
+## 1.0.0 (2026-12-21)
+
+- First release: a one-handle undervolt editor for NVIDIA RTX cards, with "Quiet" presets, Apply at logon, and a crash check that keeps a curve that may have crashed the card from being applied again
+- ultraUnderVolt keeps itself up to date: once a day while the editor is open it checks GitHub for a new release and installs it for the next start
