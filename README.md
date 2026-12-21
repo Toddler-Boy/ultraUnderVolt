@@ -20,7 +20,7 @@ into the exe.
     ultraUnderVolt --apply    write the last applied curve and exit; this is what "Apply at logon" runs
 
 "Quiet" moves the handle to a mild undervolt for the detected card (RTX 5090, 5080, 5070 Ti, 5070,
-5060 Ti, 5060 and 4090 desktop cards; see `src/presets.h`). Apply writes it.
+5060 Ti, 5060 and 4090 desktop cards; see `Source/Presets.cpp`). Apply writes it.
 
 The plot shows clock across and voltage up: each line is the voltage the card needs for a clock.
 
@@ -38,11 +38,11 @@ again in the editor turns the logon run back on.
 ## How it talks to the driver
 
 `nvapi64.dll` exports `nvapi_QueryInterface(id)`; the undocumented ClkVfPoints calls are fetched by
-id (see `src/vfbuffers.h`). Voltages are fixed per point; the only writable value is a signed kHz
+id (see `Source/VfBuffers.h`). Voltages are fixed per point; the only writable value is a signed kHz
 clock offset per point. Offsets live in driver memory and are gone after a reboot or driver restart.
 
-Everything inside the tool works with absolute clocks. Offsets appear only in `readCurve` and
-`writeCurve` (`src/main.cpp`): the stock curve is read with every offset at zero (the driver holds
+Everything inside the tool works with absolute clocks. Offsets appear only in `card::read` and
+`card::write` (`Source/Card.cpp`): the stock curve is read with every offset at zero (the driver holds
 some points at a floor clock whatever their offset, so it can't be worked out from the live curve),
 and a write sends each wanted clock minus its stock clock. The profile stores absolute clocks too.
 
@@ -69,12 +69,16 @@ are restored).
 
 ## Files
 
-    src/curve.h          plateau planning (pure)
-    src/vfbuffers.h      NVAPI ids and byte layouts (pure)
-    src/nvapi.cpp        driver access + demo driver
-    src/startup_task.cpp Task Scheduler registration
-    src/crash_check.cpp  crashes since the last Apply, from the System event log
-    src/profile.h        last applied curve on disk
-    src/presets.h        "Quiet" handle position per card
-    src/main.cpp         Win32 + Direct2D editor
-    tests/tests.cpp      tests for curve.h, vfbuffers.h, profile.h
+    Source/Main.cpp              command line, elevation
+    Source/GUI_EditorWindow.cpp  Win32 + Direct2D editor window
+    Source/Tuning.cpp            the editor's state: curve, handle, limits, Apply, Reset to stock
+    Source/LogonRun.cpp          --apply, what the startup task runs
+    Source/Curve.cpp             plateau planning on absolute clocks
+    Source/Card.cpp              absolute clocks to driver offsets and back
+    Source/Driver.cpp            NVAPI access + demo driver
+    Source/VfBuffers.cpp         NVAPI ids and byte layouts
+    Source/Profile.cpp           last applied curve on disk
+    Source/CrashCheck.cpp        crashes since the last Apply, from the System event log
+    Source/StartupTask.cpp       Task Scheduler registration
+    Source/Presets.cpp           "Quiet" handle position per card
+    Tests/Tests.cpp              tests for Curve, VfBuffers and Profile
