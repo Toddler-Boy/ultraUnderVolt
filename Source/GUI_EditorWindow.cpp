@@ -12,8 +12,8 @@
 #include <windowsx.h>
 #include <wrl/client.h>
 
+#include "AppUpdate.h"
 #include "GUI_EditorWindow.h"
-#include "Updater.h"
 
 //-----------------------------------------------------------------------------
 
@@ -144,7 +144,7 @@ namespace
 			ShowWindow ( handle, SW_SHOWNORMAL );
 
 			// An installed update waits for the next start, so an unapplied handle is never lost to a restart
-			updater::start ( { L"Toddler-Boy/ultraUnderVolt", L"ultraUnderVolt.exe", L"ultraUnderVolt", L"" APP_VERSION, handle, updateMessage } );
+			updater::start ( appUpdate::config ( handle, updateMessage ) );
 			return true;
 		}
 

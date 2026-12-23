@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (2026-12-22)
+
+- ultraUnderVolt also updates itself at logon, after it has applied the curve. The new version is used from the next start
+
 ## 1.0.3 (2026-12-22)
 
 - A curve is only skipped at logon after a real crash: a blue screen, an unexpected restart or a graphics driver that stopped responding. Smaller driver errors, like those a single game can cause, no longer count

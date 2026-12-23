@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <shellapi.h>
 
+#include "AppUpdate.h"
 #include "GUI_EditorWindow.h"
 #include "LogonRun.h"
 #include "Tuning.h"
@@ -11,7 +12,7 @@
 //-----------------------------------------------------------------------------
 
 // ultraUnderVolt              the editor
-// ultraUnderVolt --apply      writes the last applied curve and exits (the startup task runs this)
+// ultraUnderVolt --apply      writes the last applied curve, checks for an update and exits (the startup task runs this)
 // ultraUnderVolt --demo       the editor on a synthetic curve, no driver access
 
 namespace
@@ -82,8 +83,13 @@ int WINAPI wWinMain ( HINSTANCE, HINSTANCE, PWSTR, int )
 		return 0;
 	}
 
+	// The curve first, the update has to wait for the network; the new version runs from the next start on
 	if ( arguments.isApply )
-		return logonRun::run ();
+	{
+		const auto	result = logonRun::run ();
+		updater::checkOnce ( appUpdate::config () );
+		return result;
+	}
 
 	auto	tuning = Tuning {};
 	auto	error = std::wstring {};

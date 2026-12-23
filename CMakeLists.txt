@@ -27,6 +27,7 @@ add_compile_options (/MP)
 add_subdirectory (Source/ultra-tiny)
 
 add_executable (ultraUnderVolt WIN32
+	Source/AppUpdate.h
 	Source/Card.cpp
 	Source/Card.h
 	Source/CrashCheck.cpp
