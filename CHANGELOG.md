@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2026-12-22)
+
+- A curve is only skipped at logon after a real crash: a blue screen, an unexpected restart or a graphics driver that stopped responding. Smaller driver errors, like those a single game can cause, no longer count
+
 ## 1.0.2 (2026-12-21)
 
 - "Apply at logon" is on from the first start; switched off, it stays off

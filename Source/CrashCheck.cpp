@@ -52,7 +52,7 @@ namespace
 	{
 		if ( provider == L"Microsoft-Windows-WER-SystemErrorReporting" )
 			return L"a system crash (blue screen)";
-		if ( provider == L"Display" || provider == L"nvlddmkm" )
+		if ( provider == L"Display" )
 			return L"a graphics driver crash";
 
 		return L"an unexpected restart";
@@ -73,7 +73,6 @@ namespace
 							L" or (Provider[@Name='EventLog'] and EventID=6008)"
 							L" or (Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001)"
 							L" or (Provider[@Name='Display'] and EventID=4101)"
-							L" or (Provider[@Name='nvlddmkm'] and (Level=1 or Level=2))"
 							L")]]";
 
 		const auto	results = EventHandle ( EvtQuery ( nullptr, L"System", query.c_str (), EvtQueryChannelPath | EvtQueryForwardDirection ) );
