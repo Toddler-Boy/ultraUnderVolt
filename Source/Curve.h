@@ -5,8 +5,8 @@
 
 //-----------------------------------------------------------------------------
 
-// Plateau planning on the voltage/frequency curve. Every clock here is absolute; offsets exist only in card::read and
-// card::write
+// Plateau planning on the voltage/frequency curve. Every clock here is absolute, the card namespace has the
+// offsets
 
 namespace curve
 {

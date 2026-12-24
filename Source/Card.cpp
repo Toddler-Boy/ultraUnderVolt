@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstdlib>
 
 #include <windows.h>
 
@@ -8,6 +9,9 @@
 
 namespace
 {
+	// The driver may round an offset by a clock bin
+	constexpr auto	roundingToleranceKhz = 16'000;
+
 	constexpr auto	settleAttempts = 40;
 	constexpr auto	settleMilliseconds = DWORD ( 50 );
 
@@ -92,6 +96,25 @@ namespace card
 			deltas.push_back ( clocksKhz[ i ] - anchors[ i ].stockKhz );
 
 		return driver.write ( deltas, error );
+	}
+
+	std::vector<int> offsets ( const std::vector<curve::Anchor>& anchors )
+	{
+		auto	offsetsKhz = std::vector<int> {};
+		for ( const auto& anchor : anchors )
+			offsetsKhz.push_back ( anchor.liveKhz - anchor.stockKhz );
+
+		return offsetsKhz;
+	}
+
+	bool hasOffsets ( const std::vector<curve::Anchor>& anchors, const std::vector<int>& offsetsKhz )
+	{
+		return std::ranges::equal ( offsets ( anchors ), offsetsKhz, [] ( int a, int b ) { return std::abs ( a - b ) <= roundingToleranceKhz; } );
+	}
+
+	bool writeOffsets ( driver::Driver& driver, const std::vector<int>& offsetsKhz, std::wstring& error )
+	{
+		return driver.write ( offsetsKhz, error );
 	}
 }
 //-----------------------------------------------------------------------------

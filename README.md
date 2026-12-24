@@ -41,10 +41,12 @@ again in the editor turns the logon run back on.
 id (see `Source/VfBuffers.h`). Voltages are fixed per point; the only writable value is a signed kHz
 clock offset per point. Offsets live in driver memory and are gone after a reboot or driver restart.
 
-Everything inside the tool works with absolute clocks. Offsets appear only in `card::read` and
-`card::write` (`Source/Card.cpp`): the stock curve is read with every offset at zero (the driver holds
-some points at a floor clock whatever their offset, so it can't be worked out from the live curve),
-and a write sends each wanted clock minus its stock clock. The profile stores absolute clocks too.
+The curve math works with absolute clocks. Only `Source/Card.cpp` turns them into offsets and back:
+the stock curve is read with every offset at zero (the driver holds some points at a floor clock
+whatever their offset, so it can't be worked out from the live curve), and a write sends each wanted
+clock minus its stock clock. The stock curve drifts a little by itself, so the profile keeps the
+offsets next to the clocks: the logon run writes exactly those, and the editor compares them to tell
+whether the applied curve is still active.
 
 The struct layouts are version 1 of each call, as confirmed against Afterburner on RTX 50 cards by
 simple-nvidia-undervolt (MIT) and the vfctl write-up. NVIDIA can change them in any driver release.

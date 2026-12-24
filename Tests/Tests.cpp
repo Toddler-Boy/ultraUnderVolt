@@ -222,22 +222,31 @@ namespace
 		const auto	folder = std::wstring ( temp ) + L"ultraUnderVolt_test";
 		const auto	file = folder + L"\\profile.txt";
 
-		const auto	saved = profile::Data { 900'000, 2'650'000, { 895'000, 900'000, 905'000 }, { 2'640'000, 2'650'000, 2'650'000 } };
+		const auto	saved = profile::Data { 900'000, 2'650'000, { 895'000, 900'000, 905'000 }, { 2'640'000, 2'650'000, 2'650'000 }, { 709'000, 641'000, -40'000 } };
 		CHECK ( profile::save ( file, saved ) );
 
 		auto	loaded = profile::Data {};
 		CHECK ( profile::load ( file, loaded ) );
 		CHECK ( loaded.capUv == saved.capUv && loaded.targetKhz == saved.targetKhz && loaded.uv == saved.uv && loaded.clockKhz == saved.clockKhz );
+		CHECK ( loaded.offsetKhz == saved.offsetKhz );
 		CHECK ( ! profile::load ( folder + L"\\missing.txt", loaded ) );
 
-		// Version 1 held offsets, not clocks: never read
-		const auto	versionOne = std::string_view ( "ultraUnderVolt 1\n900000 2650000\n1\n900000 180000\n" );
-		const auto	handle = CreateFileW ( file.c_str (), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
-		auto		written = DWORD ( 0 );
-		WriteFile ( handle, versionOne.data (), DWORD ( versionOne.size () ), &written, nullptr );
-		CloseHandle ( handle );
+		const auto	write = [ & ] ( std::string_view text )
+		{
+			const auto	handle = CreateFileW ( file.c_str (), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
+			auto		written = DWORD ( 0 );
+			WriteFile ( handle, text.data (), DWORD ( text.size () ), &written, nullptr );
+			CloseHandle ( handle );
+		};
 
+		// Version 1 held offsets, not clocks: never read
+		write ( "ultraUnderVolt 1\n900000 2650000\n1\n900000 180000\n" );
 		CHECK ( ! profile::load ( file, loaded ) );
+
+		// Version 2 held clocks without their offsets
+		write ( "ultraUnderVolt 2\n900000 2650000\n2\n895000 2640000\n900000 2650000\n" );
+		CHECK ( profile::load ( file, loaded ) );
+		CHECK ( loaded.uv.size () == 2 && loaded.clockKhz[ 1 ] == 2'650'000 && loaded.offsetKhz.empty () );
 
 		DeleteFileW ( file.c_str () );
 		RemoveDirectoryW ( folder.c_str () );

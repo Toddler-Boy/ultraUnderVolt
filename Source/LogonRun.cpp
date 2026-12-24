@@ -24,6 +24,26 @@ namespace
 	{
 		MessageBoxW ( nullptr, text.c_str (), title, icon | MB_OK );
 	}
+
+	bool write ( driver::Driver& driver, std::vector<curve::Anchor>& anchors, profile::Data& saved, std::wstring& error )
+	{
+		if ( ! saved.offsetKhz.empty () )
+			return card::writeOffsets ( driver, saved.offsetKhz, error );
+
+		// Saved before 1.0.5: the offsets come from the clocks once and are kept from then on
+		if ( ! card::write ( driver, anchors, saved.clockKhz, error ) )
+			return false;
+
+		for ( auto i = size_t ( 0 ); i < anchors.size (); ++i )
+			anchors[ i ].liveKhz = saved.clockKhz[ i ];
+
+		saved.offsetKhz = card::offsets ( anchors );
+
+		if ( ! profile::save ( profile::file (), saved ) )
+			tellUser ( L"The curve was applied, but could not be saved again.\n\n" + profile::file (), MB_ICONWARNING );
+
+		return true;
+	}
 }
 //-----------------------------------------------------------------------------
 
@@ -69,7 +89,7 @@ namespace logonRun
 				if ( ! std::ranges::equal ( anchors, saved.uv, {}, &curve::Anchor::uv ) )
 					error = L"The saved curve does not match this card's voltage points any more (a new card or driver?). Open ultraUnderVolt and "
 							L"apply again.";
-				else if ( card::write ( *driver, anchors, saved.clockKhz, error ) )
+				else if ( write ( *driver, anchors, saved, error ) )
 					return 0;
 
 				break;

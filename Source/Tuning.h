@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -43,6 +44,14 @@ public:
 	void toggleLogonTask ();
 
 private:
+	struct Handle
+	{
+		size_t	cap;
+		int		targetKhz;
+
+		bool operator== ( const Handle& ) const = default;
+	};
+
 	void replan ();
 	[[ nodiscard ]] size_t clampCap ( size_t cap ) const;
 	[[ nodiscard ]] int clampTarget ( int khz ) const;
@@ -53,6 +62,7 @@ private:
 	std::vector<int>				plannedKhz;
 	size_t							capIndex = 0;
 	int								target = 0;
+	std::optional<Handle>			applied;	// of the live curve, when it is one of ours
 	const presets::Quiet*			quiet = nullptr;
 	bool							logonTask = false;
 	std::wstring					notice;

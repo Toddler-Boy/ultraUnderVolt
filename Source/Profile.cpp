@@ -12,8 +12,9 @@ namespace
 {
 	constexpr auto	magic = std::string_view ( "ultraUnderVolt" );
 
-	// Version 1 stored offsets; it is not read, so an old file is never taken for clocks
-	constexpr auto	version = 2;
+	// Version 2 has no offsets, version 1 no clocks; version 1 is not read
+	constexpr auto	version = 3;
+	constexpr auto	versionWithoutOffsets = 2;
 
 	constexpr auto	maxPoints = size_t ( 1024 );
 
@@ -129,7 +130,8 @@ namespace profile
 		for ( auto i = size_t ( 0 ); i < data.uv.size (); ++i )
 		{
 			append ( text, data.uv[ i ], ' ' );
-			append ( text, data.clockKhz[ i ], '\n' );
+			append ( text, data.clockKhz[ i ], ' ' );
+			append ( text, data.offsetKhz[ i ], '\n' );
 		}
 
 		return writeFile ( path, text );
@@ -145,15 +147,17 @@ namespace profile
 		auto	fileVersion = 0;
 		auto	count = size_t ( 0 );
 
-		if ( reader.word () != magic || ! reader.number ( fileVersion ) || fileVersion != version || ! reader.number ( data.capUv )
-			 || ! reader.number ( data.targetKhz ) || ! reader.number ( count ) || count > maxPoints )
+		if ( reader.word () != magic || ! reader.number ( fileVersion ) || ( fileVersion != version && fileVersion != versionWithoutOffsets )
+			 || ! reader.number ( data.capUv ) || ! reader.number ( data.targetKhz ) || ! reader.number ( count ) || count > maxPoints )
 			return false;
 
+		const auto	hasOffsets = fileVersion == version;
 		data.uv.assign ( count, 0 );
 		data.clockKhz.assign ( count, 0 );
+		data.offsetKhz.assign ( hasOffsets ? count : 0, 0 );
 
 		for ( auto i = size_t ( 0 ); i < count; ++i )
-			if ( ! reader.number ( data.uv[ i ] ) || ! reader.number ( data.clockKhz[ i ] ) )
+			if ( ! reader.number ( data.uv[ i ] ) || ! reader.number ( data.clockKhz[ i ] ) || ( hasOffsets && ! reader.number ( data.offsetKhz[ i ] ) ) )
 				return false;
 
 		return true;

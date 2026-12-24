@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <cstdlib>
 
 #include "Card.h"
 #include "CrashCheck.h"
@@ -16,21 +15,9 @@ namespace
 	// The deepest undervolt allowed: a clock never runs more than this below the voltage stock needs for it
 	constexpr auto	maxUndervoltUv = 100'000;
 
-	// The driver may round a written clock by a bin
-	constexpr auto	matchToleranceKhz = 16'000;
-
 	bool hasSameVoltages ( const std::vector<curve::Anchor>& anchors, const profile::Data& saved )
 	{
 		return std::ranges::equal ( anchors, saved.uv, {}, &curve::Anchor::uv );
-	}
-
-	bool isLive ( const std::vector<curve::Anchor>& anchors, const profile::Data& saved )
-	{
-		for ( auto i = size_t ( 0 ); i < anchors.size (); ++i )
-			if ( std::abs ( anchors[ i ].liveKhz - saved.clockKhz[ i ] ) > matchToleranceKhz )
-				return false;
-
-		return true;
 	}
 }
 //-----------------------------------------------------------------------------
@@ -60,16 +47,16 @@ bool Tuning::open ( bool isDemo, std::wstring& error )
 		target = clampTarget ( target );
 	}
 
-	// Our own curve is live: shown as applied, exactly as it was written
-	if ( hasSaved && isLive ( points, saved ) )
+	// Our own curve is live: shown as applied, with the clocks it was written for
+	if ( hasSaved && card::hasOffsets ( points, saved.offsetKhz ) )
 	{
 		for ( auto i = size_t ( 0 ); i < points.size (); ++i )
 			points[ i ].liveKhz = saved.clockKhz[ i ];
 
-		plannedKhz = saved.clockKhz;
+		applied = { capIndex, target };
 	}
-	else
-		replan ();
+
+	replan ();
 
 	if ( demo )
 		return true;
@@ -131,12 +118,13 @@ void Tuning::apply ()
 	for ( auto i = size_t ( 0 ); i < points.size (); ++i )
 		points[ i ].liveKhz = plannedKhz[ i ];
 
+	applied = { capIndex, target };
 	notice.clear ();
 
 	if ( demo )
 		return;
 
-	auto	saved = profile::Data { points[ capIndex ].uv, target, {}, plannedKhz };
+	auto	saved = profile::Data { points[ capIndex ].uv, target, {}, plannedKhz, card::offsets ( points ) };
 	for ( const auto& anchor : points )
 		saved.uv.push_back ( anchor.uv );
 
@@ -165,6 +153,8 @@ void Tuning::resetToStock ()
 	for ( auto& anchor : points )
 		anchor.liveKhz = anchor.stockKhz;
 
+	applied.reset ();
+
 	// The handle goes to the stock position, so the planned curve is the stock curve
 	curve::inferPlateau ( points, capIndex, target );
 	capIndex = clampCap ( capIndex );
@@ -185,6 +175,10 @@ void Tuning::toggleLogonTask ()
 void Tuning::replan ()
 {
 	plannedKhz = curve::planPlateau ( points, capIndex, target );
+
+	// The applied handle plans the applied curve, also when the stock curve has drifted since
+	if ( applied == Handle { capIndex, target } )
+		std::ranges::transform ( points, plannedKhz.begin (), &curve::Anchor::liveKhz );
 }
 
 // Below the first usable cap no plateau clock keeps the curve flat above the cap

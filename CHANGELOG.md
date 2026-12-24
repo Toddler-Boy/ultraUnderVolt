@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 (2026-12-24)
+
+- The editor no longer says "Not applied" while your curve is active. For a curve applied with an older version it can say so once more, until the next logon or Apply
+- Every logon applies exactly the same undervolt as the last Apply
+
 ## 1.0.4 (2026-12-22)
 
 - ultraUnderVolt also updates itself at logon, after it has applied the curve. The new version is used from the next start

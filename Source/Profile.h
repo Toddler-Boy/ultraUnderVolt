@@ -7,7 +7,8 @@
 
 //-----------------------------------------------------------------------------
 
-// The last applied curve in %APPDATA%\ultraUnderVolt: the handle and the absolute clock per voltage point
+// The last applied curve in %APPDATA%\ultraUnderVolt: the handle, and per voltage point the absolute clock and the offset
+// that went to the driver
 
 namespace profile
 {
@@ -17,6 +18,7 @@ namespace profile
 		int					targetKhz;
 		std::vector<int>	uv;
 		std::vector<int>	clockKhz;
+		std::vector<int>	offsetKhz;	// empty from a file saved before 1.0.5
 	};
 
 	[[ nodiscard ]] std::wstring file ();
